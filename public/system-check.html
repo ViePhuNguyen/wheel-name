@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test React App</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .test-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .status {
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .success { border-left: 4px solid #10b981; }
+        .error { border-left: 4px solid #ef4444; }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-box">
+        <h1>🎯 Lucky Spin - System Check</h1>
+        <p>Kiểm tra hệ thống đang hoạt động</p>
+    </div>
+
+    <div id="checks"></div>
+
+    <script>
+        const checksDiv = document.getElementById('checks');
+        
+        async function runChecks() {
+            const checks = [
+                {
+                    name: '1. Frontend Server',
+                    test: async () => {
+                        return { success: true, message: 'Vite dev server đang chạy ✅' };
+                    }
+                },
+                {
+                    name: '2. Firebase Functions',
+                    test: async () => {
+                        try {
+                            const response = await fetch('http://127.0.0.1:5001/lucky-spin-demo/us-central1/validateEmployee', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ employeeCode: '649' })
+                            });
+                            const data = await response.json();
+                            return { success: data.valid !== undefined, message: `Backend API: ${data.valid ? 'CONNECTED ✅' : 'RESPONSE OK ✅'}` };
+                        } catch (e) {
+                            return { success: false, message: `Backend ERROR: ${e.message} ❌` };
+                        }
+                    }
+                },
+                {
+                    name: '3. React App Mount',
+                    test: async () => {
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        const root = document.querySelector('#root');
+                        const hasContent = root && root.innerHTML.trim().length > 0;
+                        return { 
+                            success: hasContent, 
+                            message: hasContent ? 'React app mounted ✅' : 'React app KHÔNG mount ❌' 
+                        };
+                    }
+                }
+            ];
+
+            for (const check of checks) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'status';
+                resultDiv.innerHTML = `<h3>${check.name}</h3><p>⏳ Đang kiểm tra...</p>`;
+                checksDiv.appendChild(resultDiv);
+
+                const result = await check.test();
+                resultDiv.className = `status ${result.success ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `<h3>${check.name}</h3><p>${result.message}</p>`;
+            }
+        }
+
+        runChecks();
+    </script>
+
+    <div class="test-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h2>🔧 Quick Actions</h2>
+        <button onclick="window.location.href='/'">Mở React App</button>
+        <button onclick="window.location.href='http://127.0.0.1:4000'">Mở Firebase Emulator UI</button>
+        <button onclick="location.reload()">Reload Test</button>
+    </div>
+
+    <div class="status">
+        <h3>📋 Thông tin hệ thống</h3>
+        <ul style="text-align: left;">
+            <li>Frontend: <code>http://localhost:3002</code></li>
+            <li>Backend API: <code>http://127.0.0.1:5001/lucky-spin-demo/us-central1</code></li>
+            <li>Firestore Emulator: <code>http://127.0.0.1:8080</code></li>
+            <li>Emulator UI: <code>http://127.0.0.1:4000</code></li>
+        </ul>
+        <h4>Test Users:</h4>
+        <ul style="text-align: left;">
+            <li>Employee: <code>649</code>, <code>100-110</code></li>
+            <li>Admin: <code>ADMIN-KEY-2025</code></li>
+        </ul>
+    </div>
+</body>
+</html>

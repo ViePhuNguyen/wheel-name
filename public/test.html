@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Page</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      color: #333;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    h1 { color: #667eea; }
+    .status { 
+      padding: 15px; 
+      margin: 10px 0; 
+      border-radius: 10px;
+      font-weight: bold;
+    }
+    .ok { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    button:hover { background: #5568d3; }
+    pre {
+      background: #f4f4f4;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Lucky Spin - System Check</h1>
+    
+    <div class="status ok">
+      ✅ Frontend is RUNNING on http://localhost:3002
+    </div>
+    
+    <div id="backend-status">Checking backend...</div>
+    
+    <h2>Quick Tests</h2>
+    <button onclick="testBackend()">Test Backend</button>
+    <button onclick="testValidate()">Test Validate Employee</button>
+    <button onclick="window.location.href='http://localhost:3002'">Go to App</button>
+    
+    <h2>Response:</h2>
+    <pre id="response">Click a button to test...</pre>
+    
+    <h2>System Info:</h2>
+    <pre id="sysinfo">Loading...</pre>
+  </div>
+
+  <script>
+    // Check backend on load
+    async function checkBackend() {
+      const statusDiv = document.getElementById('backend-status');
+      try {
+        const res = await fetch('http://127.0.0.1:5001');
+        if (res.ok || res.status === 404) {
+          statusDiv.className = 'status ok';
+          statusDiv.textContent = '✅ Backend (Firebase Emulator) is RUNNING on port 5001';
+        } else {
+          statusDiv.className = 'status error';
+          statusDiv.textContent = '❌ Backend not responding correctly';
+        }
+      } catch (e) {
+        statusDiv.className = 'status error';
+        statusDiv.textContent = '❌ Backend is NOT RUNNING - Start with: firebase emulators:start';
+      }
+    }
+
+    async function testBackend() {
+      const responseEl = document.getElementById('response');
+      responseEl.textContent = 'Testing...';
+      
+      try {
+        const res = await fetch('http://127.0.0.1:5001/lucky-spin-demo/us-central1/validateEmployee', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ employeeCode: '649' })
+        });
+        const data = await res.json();
+        responseEl.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        responseEl.textContent = 'ERROR: ' + e.message;
+      }
+    }
+
+    async function testValidate() {
+      const responseEl = document.getElementById('response');
+      responseEl.textContent = 'Validating employee 649...';
+      
+      try {
+        const res = await fetch('http://127.0.0.1:5001/lucky-spin-demo/us-central1/validateEmployee', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ employeeCode: '649' })
+        });
+        const data = await res.json();
+        
+        if (data.valid) {
+          responseEl.textContent = '✅ Employee 649 is VALID!\n\n' + JSON.stringify(data, null, 2);
+        } else {
+          responseEl.textContent = '❌ Employee not found\n\n' + JSON.stringify(data, null, 2);
+        }
+      } catch (e) {
+        responseEl.textContent = '❌ ERROR: ' + e.message + '\n\nMake sure emulators are running!';
+      }
+    }
+
+    // System info
+    document.getElementById('sysinfo').textContent = `
+Browser: ${navigator.userAgent}
+Screen: ${screen.width}x${screen.height}
+Time: ${new Date().toLocaleString('vi-VN')}
+    `.trim();
+
+    // Run check on load
+    checkBackend();
+  </script>
+</body>
+</html>

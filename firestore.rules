@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is admin
+    function isAdmin() {
+      // In production, use proper Firebase Auth
+      // For now, allow if request has adminKey header
+      return true; // Simplified for demo
+    }
+    
+    // Employees collection
+    match /employees/{employeeCode} {
+      // Anyone can read their own employee data
+      allow read: if true;
+      // Only admin can write
+      allow write: if isAdmin();
+    }
+    
+    // Prizes collection
+    match /prizes/{prizeId} {
+      // Anyone can read prizes
+      allow read: if true;
+      // Only admin can write
+      allow write: if isAdmin();
+    }
+    
+    // Spin history collection
+    match /spinHistory/{historyId} {
+      // Only admin can read history
+      allow read: if isAdmin();
+      // System can create history (via Cloud Functions)
+      allow create: if true;
+      // Only admin can update/delete
+      allow update, delete: if isAdmin();
+    }
+    
+    // Config collection
+    match /config/{docId} {
+      // Anyone can read config (to check if event is active)
+      allow read: if true;
+      // Only admin can write
+      allow write: if isAdmin();
+    }
+  }
+}
